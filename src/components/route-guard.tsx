@@ -15,7 +15,7 @@ const PUBLIC_PATHS = [
 const ACESSO_PENDENTE_PATH = "/acesso-pendente";
 
 export function RouteGuard({ children }: { children: ReactNode }) {
-  const { session, loading: authLoading } = useAuth();
+  const { session, loading: authLoading, isPasswordRecovery } = useAuth();
   // hasMainProductAccess já inclui o bypass de ADMIN — nenhuma checagem extra de isAdmin é
   // necessária aqui, e esse valor nunca é usado para autorizar ADMIN via e-mail ou heurística.
   const { hasMainProductAccess, loading: entitlementsLoading } = useEntitlements();
@@ -24,9 +24,17 @@ export function RouteGuard({ children }: { children: ReactNode }) {
   const loading = authLoading || entitlementsLoading;
   const isPublic = PUBLIC_PATHS.includes(pathname);
   const isAcessoPendente = pathname === ACESSO_PENDENTE_PATH;
+  // Enquanto um fluxo de recuperação de senha estiver aberto, nenhuma rota é acessível além da
+  // própria tela de redefinição — só finishPasswordRecovery() (ao salvar a nova senha) libera o
+  // resto do app de novo.
+  const isRedefinirSenha = pathname === "/redefinir-senha";
 
   useEffect(() => {
     if (loading) return;
+    if (isPasswordRecovery && !isRedefinirSenha) {
+      navigate({ to: "/redefinir-senha", replace: true });
+      return;
+    }
     if (!session && !isPublic) {
       navigate({ to: "/login", replace: true });
       return;
@@ -42,7 +50,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     if (session && isAcessoPendente && hasMainProductAccess) {
       navigate({ to: "/", replace: true });
     }
-  }, [loading, session, isPublic, isAcessoPendente, hasMainProductAccess, pathname, navigate]);
+  }, [loading, isPasswordRecovery, isRedefinirSenha, session, isPublic, isAcessoPendente, hasMainProductAccess, pathname, navigate]);
 
   if (loading) {
     return (
@@ -52,6 +60,7 @@ export function RouteGuard({ children }: { children: ReactNode }) {
     );
   }
 
+  if (isPasswordRecovery && !isRedefinirSenha) return null;
   if (!session && !isPublic) return null;
   if (session && pathname === "/login") return null;
   if (session && !isPublic && !isAcessoPendente && !hasMainProductAccess) return null;

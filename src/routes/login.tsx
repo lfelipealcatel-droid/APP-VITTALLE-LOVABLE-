@@ -36,11 +36,11 @@ function Login() {
         <p className="mt-2 text-center text-sm text-text-secondary">Acesse sua conta VITTALLE.</p>
         <form onSubmit={onSubmit} className="mt-8 grid gap-3">
           <label className="grid gap-1 text-xs text-text-secondary"><span>E-mail</span>
-            <input type="email" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input type="email" name="email" autoComplete="username" required className="input" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <label className="grid gap-1 text-xs text-text-secondary"><span>Senha</span>
             <div className="relative">
-              <input type={show ? "text" : "password"} required className="input pr-10" value={pass} onChange={(e) => setPass(e.target.value)} />
+              <input type={show ? "text" : "password"} autoComplete="current-password" required className="input pr-10" value={pass} onChange={(e) => setPass(e.target.value)} />
               <button type="button" aria-label={show ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-text-muted hover:bg-surface-2">
                 {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
               </button>
