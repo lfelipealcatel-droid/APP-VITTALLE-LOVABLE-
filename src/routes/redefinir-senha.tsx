@@ -76,10 +76,10 @@ function RedefinirSenha() {
         <p className="mt-2 text-center text-sm text-text-secondary">Escolha uma nova senha.</p>
         <form onSubmit={onSubmit} className="mt-8 grid gap-3">
           <label className="grid gap-1 text-xs text-text-secondary"><span>Nova senha</span>
-            <input type="password" required className="input" value={form.next} onChange={(e) => setForm({ ...form, next: e.target.value })} />
+            <input type="password" autoComplete="new-password" required className="input" value={form.next} onChange={(e) => setForm({ ...form, next: e.target.value })} />
           </label>
           <label className="grid gap-1 text-xs text-text-secondary"><span>Confirmar nova senha</span>
-            <input type="password" required className="input" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
+            <input type="password" autoComplete="new-password" required className="input" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
           </label>
           <p className="text-[11px] text-text-muted">Mínimo de 8 caracteres, com letras e números.</p>
           <button type="submit" disabled={loading} className="mt-2 min-h-12 rounded-xl bg-primary text-sm font-semibold text-primary-foreground disabled:opacity-60">
