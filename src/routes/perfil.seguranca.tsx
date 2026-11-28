@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
@@ -18,6 +19,7 @@ const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 function Seguranca() {
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
+  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const save = async (e: React.FormEvent) => {
@@ -63,30 +65,45 @@ function Seguranca() {
         <h2 className="font-editorial text-lg">Alterar senha</h2>
         <label className="grid gap-1 text-xs text-text-secondary">
           <span>Senha atual</span>
-          <input
-            type="password"
-            value={form.current}
-            onChange={(e) => setForm({ ...form, current: e.target.value })}
-            className="input"
-          />
+          <div className="relative">
+            <input
+              type={show ? "text" : "password"}
+              value={form.current}
+              onChange={(e) => setForm({ ...form, current: e.target.value })}
+              className="input pr-10"
+            />
+            <button type="button" aria-label={show ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-text-muted hover:bg-surface-2">
+              {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+            </button>
+          </div>
         </label>
         <label className="grid gap-1 text-xs text-text-secondary">
           <span>Nova senha</span>
-          <input
-            type="password"
-            value={form.next}
-            onChange={(e) => setForm({ ...form, next: e.target.value })}
-            className="input"
-          />
+          <div className="relative">
+            <input
+              type={show ? "text" : "password"}
+              value={form.next}
+              onChange={(e) => setForm({ ...form, next: e.target.value })}
+              className="input pr-10"
+            />
+            <button type="button" aria-label={show ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-text-muted hover:bg-surface-2">
+              {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+            </button>
+          </div>
         </label>
         <label className="grid gap-1 text-xs text-text-secondary">
           <span>Confirmar nova senha</span>
-          <input
-            type="password"
-            value={form.confirm}
-            onChange={(e) => setForm({ ...form, confirm: e.target.value })}
-            className="input"
-          />
+          <div className="relative">
+            <input
+              type={show ? "text" : "password"}
+              value={form.confirm}
+              onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+              className="input pr-10"
+            />
+            <button type="button" aria-label={show ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShow((v) => !v)} className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-text-muted hover:bg-surface-2">
+              {show ? <EyeOff size={16} aria-hidden /> : <Eye size={16} aria-hidden />}
+            </button>
+          </div>
         </label>
         <p className="text-[11px] text-text-muted">Mínimo de 8 caracteres, com letras e números.</p>
         <div className="mt-2 flex gap-2">
