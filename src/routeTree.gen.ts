@@ -15,6 +15,7 @@ import { Route as AjudaRouteImport } from './routes/ajuda'
 import { Route as AlimentacaoRouteImport } from './routes/alimentacao'
 import { Route as BibliotecaRouteImport } from './routes/biblioteca'
 import { Route as BuscarRouteImport } from './routes/buscar'
+import { Route as ComoMedirRouteImport } from './routes/como-medir'
 import { Route as ConclusaoRouteImport } from './routes/conclusao'
 import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as DemoRouteImport } from './routes/demo'
@@ -93,6 +94,11 @@ const BibliotecaRoute = BibliotecaRouteImport.update({
 const BuscarRoute = BuscarRouteImport.update({
   id: '/buscar',
   path: '/buscar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComoMedirRoute = ComoMedirRouteImport.update({
+  id: '/como-medir',
+  path: '/como-medir',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConclusaoRoute = ConclusaoRouteImport.update({
@@ -353,6 +359,7 @@ export interface FileRoutesByFullPath {
   '/alimentacao': typeof AlimentacaoRouteWithChildren
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
+  '/como-medir': typeof ComoMedirRoute
   '/conclusao': typeof ConclusaoRoute
   '/contato': typeof ContatoRoute
   '/demo': typeof DemoRoute
@@ -410,6 +417,7 @@ export interface FileRoutesByTo {
   '/alimentacao': typeof AlimentacaoRouteWithChildren
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
+  '/como-medir': typeof ComoMedirRoute
   '/conclusao': typeof ConclusaoRoute
   '/contato': typeof ContatoRoute
   '/demo': typeof DemoRoute
@@ -468,6 +476,7 @@ export interface FileRoutesById {
   '/alimentacao': typeof AlimentacaoRouteWithChildren
   '/biblioteca': typeof BibliotecaRoute
   '/buscar': typeof BuscarRoute
+  '/como-medir': typeof ComoMedirRoute
   '/conclusao': typeof ConclusaoRoute
   '/contato': typeof ContatoRoute
   '/demo': typeof DemoRoute
@@ -527,6 +536,7 @@ export interface FileRouteTypes {
     | '/alimentacao'
     | '/biblioteca'
     | '/buscar'
+    | '/como-medir'
     | '/conclusao'
     | '/contato'
     | '/demo'
@@ -584,6 +594,7 @@ export interface FileRouteTypes {
     | '/alimentacao'
     | '/biblioteca'
     | '/buscar'
+    | '/como-medir'
     | '/conclusao'
     | '/contato'
     | '/demo'
@@ -641,6 +652,7 @@ export interface FileRouteTypes {
     | '/alimentacao'
     | '/biblioteca'
     | '/buscar'
+    | '/como-medir'
     | '/conclusao'
     | '/contato'
     | '/demo'
@@ -699,6 +711,7 @@ export interface RootRouteChildren {
   AlimentacaoRoute: typeof AlimentacaoRouteWithChildren
   BibliotecaRoute: typeof BibliotecaRoute
   BuscarRoute: typeof BuscarRoute
+  ComoMedirRoute: typeof ComoMedirRoute
   ConclusaoRoute: typeof ConclusaoRoute
   ContatoRoute: typeof ContatoRoute
   DemoRoute: typeof DemoRoute
@@ -780,6 +793,13 @@ declare module '@tanstack/react-router' {
       path: '/buscar'
       fullPath: '/buscar'
       preLoaderRoute: typeof BuscarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/como-medir': {
+      id: '/como-medir'
+      path: '/como-medir'
+      fullPath: '/como-medir'
+      preLoaderRoute: typeof ComoMedirRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conclusao': {
@@ -1196,6 +1216,7 @@ const rootRouteChildren: RootRouteChildren = {
   AlimentacaoRoute: AlimentacaoRouteWithChildren,
   BibliotecaRoute: BibliotecaRoute,
   BuscarRoute: BuscarRoute,
+  ComoMedirRoute: ComoMedirRoute,
   ConclusaoRoute: ConclusaoRoute,
   ContatoRoute: ContatoRoute,
   DemoRoute: DemoRoute,

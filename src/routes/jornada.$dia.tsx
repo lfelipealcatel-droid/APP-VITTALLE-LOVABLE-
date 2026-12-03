@@ -1,9 +1,7 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Bell,
   Book,
-  Calendar,
   Check,
   ClipboardCheck,
   Clock,
@@ -14,7 +12,6 @@ import {
   Ruler,
   Salad,
   Sparkles,
-  Tag,
   Undo2,
   Video,
 } from "lucide-react";
@@ -75,7 +72,6 @@ function DiaPage() {
   const seq = sequenceById(day.sequenceId);
   const reading = readingByDay(day.id);
   const complete = isDayCompleted(state, day.id);
-  const unread = 4 - state.notificationsRead.length;
   const heroImage = WEEK_HERO_IMAGE[day.week as 1 | 2 | 3];
 
 
@@ -97,23 +93,13 @@ function DiaPage() {
       subtitle={WEEK_LABEL[day.week as 1 | 2 | 3]}
       back="/jornada"
       right={
-        <div className="flex items-center gap-1">
-          <Link
-            to="/notificacoes"
-            aria-label={`Notificações${unread > 0 ? `, ${unread} não lidas` : ""}`}
-            className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-2"
-          >
-            <Bell size={20} aria-hidden />
-            {unread > 0 ? <span aria-hidden className="absolute right-2 top-2 h-2 w-2 rounded-full bg-primary" /> : null}
-          </Link>
-          <Link
-            to="/perfil"
-            aria-label="Perfil"
-            className="grid h-11 w-11 place-items-center rounded-full bg-secondary-light font-semibold text-secondary-dark"
-          >
-            {USER.firstName.slice(0, 1)}
-          </Link>
-        </div>
+        <Link
+          to="/perfil"
+          aria-label="Perfil"
+          className="grid h-11 w-11 place-items-center rounded-full bg-secondary-light font-semibold text-secondary-dark"
+        >
+          {USER.firstName.slice(0, 1)}
+        </Link>
       }
     >
       <section className="flex min-h-[220px] overflow-hidden rounded-3xl bg-surface shadow-soft">
@@ -140,14 +126,11 @@ function DiaPage() {
         <div className="mt-4 rounded-3xl bg-warm p-5">
           <div className="flex items-center gap-2">
             <ClipboardCheck size={18} className="text-primary-dark" aria-hidden />
-            <h3 className="font-editorial text-lg text-foreground">Prepare seu primeiro dia</h3>
+            <h3 className="font-editorial text-lg text-foreground">Comece por aqui</h3>
           </div>
-          <p className="mt-1 text-sm text-text-secondary">Faça estes passos rápidos para começar com segurança.</p>
+          <p className="mt-1 text-sm text-text-secondary">Assista ao vídeo de boas-vindas antes da sua primeira aula.</p>
           <ol className="mt-4 grid gap-2.5">
             <ChegadaStep step="inaugural" icon={Video} label="Vídeo de boas-vindas" openLabel="Assistir" />
-            <ChegadaStep step="orientacaoMedicao" icon={Tag} label="Como fazer sua medição" openLabel="Ver orientação" />
-            <ChegadaStep step="medicaoInicial" icon={Ruler} label="Medição inicial" openLabel="Registrar" href="/medidas" />
-            <ChegadaStep step="mapa" icon={Calendar} label="Conheça sua jornada de 21 dias" openLabel="Ver jornada" />
           </ol>
 
           <div className="relative mt-4 overflow-hidden rounded-2xl bg-soft-green p-5">
@@ -159,9 +142,8 @@ function DiaPage() {
               <div>
                 <p className="text-sm font-semibold text-foreground">Acompanhe sua evolução</p>
                 <p className="mt-1 text-xs leading-relaxed text-text-secondary">
-                  Faça sua medição inicial para comparar seus resultados ao longo dos 21 dias.
-                  <br />
-                  Seus dados são pessoais e somente você verá sua evolução.
+                  Faça sua medição de hoje (logo abaixo) para comparar seus resultados ao longo dos 21 dias.
+                  Seus dados são pessoais e só você vê sua evolução.
                 </p>
               </div>
             </div>
@@ -253,6 +235,7 @@ function DiaPage() {
             done={isDayActivityDone(state, day.id, "medicao")}
             onToggle={() => doAction("medicao")}
             ctaHref="/medidas"
+            ctaSearch={{ dia: day.id }}
             ctaLabel="Registrar medição"
             accent="secondary"
           />
@@ -265,17 +248,14 @@ function DiaPage() {
     step,
     label,
     openLabel,
-    href,
     icon: Icon,
   }: {
     step: keyof typeof state.onboarding;
     label: string;
     openLabel: string;
-    href?: string;
     icon: typeof Video;
   }) {
     const done = state.onboarding[step];
-    const target = href ?? `/chegada/${step}`;
     return (
       <li className="flex min-w-0 items-center gap-3">
         <span
@@ -289,7 +269,7 @@ function DiaPage() {
         </span>
         <button
           type="button"
-          onClick={() => navigate({ to: target })}
+          onClick={() => navigate({ to: `/chegada/${step}` })}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface px-3 py-3 text-left shadow-soft transition-shadow duration-150 active:shadow-none sm:rounded-full sm:py-2.5"
         >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-warm text-primary">

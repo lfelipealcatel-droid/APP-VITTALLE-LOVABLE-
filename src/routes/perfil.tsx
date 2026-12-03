@@ -83,7 +83,7 @@ function Perfil() {
             <span className="flex items-center gap-3 text-text-secondary">
               <FileText size={16} aria-hidden /> Versão
             </span>
-            <span className="text-xs text-text-muted">1.0.0 (prototype)</span>
+            <span className="text-xs text-text-muted">1.0.0</span>
           </div>
         </Group>
 

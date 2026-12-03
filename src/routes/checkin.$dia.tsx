@@ -29,7 +29,7 @@ export const Route = createFileRoute("/checkin/$dia")({
 
 const MOODS = [
   { id: "leve", label: "Leve" },
-  { id: "estavel", label: "Estável" },
+  { id: "estavel", label: "Bem, normal" },
   { id: "cansada", label: "Cansada" },
   { id: "animada", label: "Animada" },
 ] as const;
@@ -76,15 +76,15 @@ function CheckinPage() {
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-dark">
           <HeartHandshake size={14} aria-hidden /> Como você está agora
         </div>
-        <h1 className="mt-2 font-editorial text-2xl">Um momento para se escutar</h1>
+        <h1 className="mt-2 font-editorial text-2xl">Como foi o seu dia?</h1>
         <p className="mt-2 text-sm text-text-secondary">
-          Sem certo ou errado. Só um registro leve para acompanhar seu ritmo.
+          Leva 30 segundos. Não existe resposta certa: é só para você acompanhar como está se sentindo.
         </p>
       </section>
 
       <form onSubmit={submit} className="mt-4 grid gap-5 rounded-2xl border border-border bg-surface p-5">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">Sensação</p>
+          <p className="mb-2 text-sm font-semibold text-foreground">1. Como você está se sentindo hoje?</p>
           <div className="flex flex-wrap gap-2">
             {MOODS.map((m) => (
               <button
@@ -102,13 +102,35 @@ function CheckinPage() {
           </div>
         </div>
 
-        <label className="grid gap-1 text-xs text-text-secondary">
-          <span>Energia hoje (1 a 5): <b className="text-text-primary">{energy}</b></span>
-          <input type="range" min={1} max={5} value={energy} onChange={(e) => setEnergy(Number(e.target.value))} />
-        </label>
+        <div role="group" aria-labelledby="energia-label">
+          <p id="energia-label" className="mb-2 text-sm font-semibold text-foreground">2. Quanta energia você teve hoje?</p>
+          <div className="max-w-xs">
+            <div className="flex justify-between">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  onClick={() => setEnergy(n)}
+                  aria-pressed={energy === n}
+                  aria-label={`Energia ${n} de 5`}
+                  className={cn(
+                    "grid h-11 w-11 place-items-center rounded-full border text-sm font-semibold",
+                    energy === n ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface hover:bg-surface-2",
+                  )}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 flex justify-between text-xs text-text-secondary">
+              <span>Pouca energia</span>
+              <span>Muita energia</span>
+            </div>
+          </div>
+        </div>
 
-        <label className="grid gap-1 text-xs text-text-secondary">
-          <span>Uma palavra ou frase (opcional)</span>
+        <label className="grid gap-2">
+          <span className="text-sm font-semibold text-foreground">3. Quer contar algo? (opcional)</span>
           <textarea
             rows={2}
             value={note}
