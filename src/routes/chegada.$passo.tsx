@@ -45,6 +45,21 @@ const PASSOS: Record<Passo, { title: string; subtitle: string; kind: "video" | "
 
 const WELCOME_PLAYBACK_ID = "jcOsj9tK9ex3Fwb18PHa8sxk2Y1TWgL21ZxJ8EuPXTM";
 
+// Círculo terracota no play central do player, pela API de CSS parts do Mux. Só vale com o vídeo
+// parado: ao tocar, a classe sai e o player volta ao visual padrão.
+const WELCOME_PLAY_CSS = `
+.welcome-player-paused::part(center play button) {
+  box-sizing: border-box;
+  width: 76px;
+  height: 76px;
+  padding: 20px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 6px 20px rgba(40, 28, 22, 0.3);
+  stroke: none;
+}
+`;
+
 export const Route = createFileRoute("/chegada/$passo")({
   loader: ({ params }) => {
     if (!(params.passo in PASSOS)) throw notFound();
@@ -72,6 +87,7 @@ function ChegadaPasso() {
   const navigate = useNavigate();
   const isInaugural = passo === "inaugural";
   const done = state.onboarding[passo];
+  const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(state.preferences.reminderTime ?? "08:00");
 
   const conclude = () => {
@@ -92,7 +108,12 @@ function ChegadaPasso() {
   const Icon = info.kind === "video" ? Film : info.kind === "audio" ? Headphones : info.kind === "time" ? Clock : info.kind === "map" ? Map : Ruler;
 
   return (
-    <AppShell title={info.title} subtitle={isInaugural ? "Boas-vindas" : "Chegada · Dia 1"} back={true}>
+    <AppShell
+      title={info.title}
+      subtitle={isInaugural ? "Boas-vindas" : "Chegada · Dia 1"}
+      back={true}
+      className={isInaugural ? "pb-24" : undefined}
+    >
       <section className="rounded-2xl border border-primary/20 bg-warm p-5">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-dark">
           <Icon size={14} aria-hidden /> {info.subtitle}
@@ -103,7 +124,11 @@ function ChegadaPasso() {
       {isInaugural ? (
         // Vídeo vertical: a largura também acompanha os 75vh, para manter 9:16 sem faixas pretas em telas baixas.
         <div className="mx-auto mt-4 aspect-[9/16] max-h-[75vh] w-full max-w-[min(360px,calc(75vh*9/16))] overflow-hidden rounded-2xl bg-black">
+          <style>{WELCOME_PLAY_CSS}</style>
           <MuxPlayer
+            className={playing ? undefined : "welcome-player-paused"}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
             playbackId={WELCOME_PLAYBACK_ID}
             streamType="on-demand"
             playsInline
@@ -146,30 +171,32 @@ function ChegadaPasso() {
         </ul>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap items-center gap-3">
-        {done ? (
-          <button
-            type="button"
-            onClick={undo}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-2"
-          >
-            <Undo2 size={16} aria-hidden /> Desfazer conclusão
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={conclude}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
-          >
-            <Check size={16} aria-hidden /> {info.kind === "video" ? "Concluir vídeo" : info.kind === "audio" ? "Marcar concluído" : "Concluir"}
-          </button>
-        )}
-      </div>
-
       {isInaugural ? null : (
-        <p className="mt-6 text-xs text-text-muted">
-          Este é um passo estrutural. O conteúdo definitivo será inserido em uma etapa posterior.
-        </p>
+        <>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {done ? (
+              <button
+                type="button"
+                onClick={undo}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-surface px-4 text-sm font-medium hover:bg-surface-2"
+              >
+                <Undo2 size={16} aria-hidden /> Desfazer conclusão
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={conclude}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground"
+              >
+                <Check size={16} aria-hidden /> {info.kind === "audio" ? "Marcar concluído" : "Concluir"}
+              </button>
+            )}
+          </div>
+
+          <p className="mt-6 text-xs text-text-muted">
+            Este é um passo estrutural. O conteúdo definitivo será inserido em uma etapa posterior.
+          </p>
+        </>
       )}
     </AppShell>
   );
