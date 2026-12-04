@@ -23,6 +23,7 @@ export function ProductCard({ product }: { product: Product }) {
   const { hasProduct } = useEntitlements();
   const productState = productStateFor(state, product, hasProduct, isAdmin);
   const disabled = productState === "locked" || productState === "future";
+  const notOwned = productState === "available" || productState === "recommended" || productState === "locked";
   const bg = product.cover === "green" ? "bg-soft-green" : "bg-warm";
   const acquiredCta = product.category === "core" ? "Acessar programa" : "Acessar material";
   // Estado "available" usa o convite específico do produto (ex.: "Desinche em 24h"); sem um
@@ -57,6 +58,16 @@ export function ProductCard({ product }: { product: Product }) {
             <p className="font-editorial text-lg leading-tight text-primary-foreground">{product.title}</p>
           </div>
         )}
+        {notOwned ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-transparent to-[rgba(40,28,22,0.45)]">
+            <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-white text-primary-dark shadow-soft">
+              <Lock size={28} aria-hidden />
+            </span>
+            <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold leading-none text-primary-dark">
+              BLOQUEADO
+            </span>
+          </div>
+        ) : null}
         <div className="absolute left-4 top-4">
           <span
             className={cn(
@@ -93,9 +104,21 @@ export function ProductCard({ product }: { product: Product }) {
 
   if (disabled) return <div className="cursor-not-allowed">{Card}</div>;
 
-  // Quem já possui um produto extra vai direto para a área do produto; o core e os não adquiridos
-  // continuam abrindo a página do produto (/produto/$id).
-  if (productState === "acquired" && product.category !== "core") {
+  // O produto principal abre o dia de hoje (/programa redireciona para /jornada/$dia).
+  if (product.category === "core") {
+    return (
+      <Link
+        to="/programa"
+        className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-2xl"
+      >
+        {Card}
+      </Link>
+    );
+  }
+
+  // Quem já possui um produto extra vai direto para a área do produto; os não adquiridos continuam
+  // abrindo a página do produto (/produto/$id).
+  if (productState === "acquired") {
     return (
       <Link
         to="/produto/$id/acessar"

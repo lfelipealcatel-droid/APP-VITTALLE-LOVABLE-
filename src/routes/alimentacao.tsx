@@ -4,7 +4,7 @@ import {
   Outlet,
   useRouterState,
 } from "@tanstack/react-router";
-import { Apple, ArrowRight, HelpCircle, Salad, Sparkles } from "lucide-react";
+import { ArrowRight, HelpCircle, Salad, Sparkles } from "lucide-react";
 import { z } from "zod";
 import { AppShell } from "@/components/app-shell";
 import { GUIDES } from "@/lib/mock-data";
@@ -132,10 +132,17 @@ function Alimentacao() {
               key={g.id}
               to={g.pdf ? "/guia/$id/pdf" : "/guia/$id"}
               params={{ id: g.id }}
-              className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 hover:bg-surface-2"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-4 hover:bg-surface-2"
             >
-              <Apple size={18} className="mt-0.5 text-primary" aria-hidden />
-              <div>
+              <img
+                src={g.image}
+                alt=""
+                width={84}
+                height={64}
+                loading="lazy"
+                className="h-16 w-[84px] shrink-0 rounded-xl object-cover"
+              />
+              <div className="min-w-0">
                 <p className="text-sm font-medium">{g.title}</p>
                 <p className="text-xs text-text-secondary">{g.subtitle}</p>
                 <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-primary">{g.cta}</p>

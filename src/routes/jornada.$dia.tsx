@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowRight,
   Book,
@@ -13,10 +13,10 @@ import {
   Salad,
   Sparkles,
   Undo2,
-  Video,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
+import { WelcomeVideoCard } from "@/components/welcome-video-card";
 import { USER, DAYS, WEEK_LABEL, WEEK_HERO_IMAGE, sequenceById, readingByDay } from "@/lib/mock-data";
 import type { DayActivityKey } from "@/lib/store";
 import {
@@ -51,7 +51,6 @@ export const Route = createFileRoute("/jornada/$dia")({
 function DiaPage() {
   const { day } = Route.useLoaderData();
   const [state] = useAppState();
-  const navigate = useNavigate();
 
   if (!canOpenDay(state, day.id)) {
     return (
@@ -129,9 +128,9 @@ function DiaPage() {
             <h3 className="font-editorial text-lg text-foreground">Comece por aqui</h3>
           </div>
           <p className="mt-1 text-sm text-text-secondary">Assista ao vídeo de boas-vindas antes da sua primeira aula.</p>
-          <ol className="mt-4 grid gap-2.5">
-            <ChegadaStep step="inaugural" icon={Video} label="Vídeo de boas-vindas" openLabel="Assistir" />
-          </ol>
+          <div className="mt-4">
+            <WelcomeVideoCard subtitle="2 min · comece por aqui" />
+          </div>
 
           <div className="relative mt-4 overflow-hidden rounded-2xl bg-soft-green p-5">
             <Leaf size={72} className="pointer-events-none absolute -right-3 -top-3 text-secondary/15" aria-hidden />
@@ -243,51 +242,6 @@ function DiaPage() {
       </ul>
     </AppShell>
   );
-
-  function ChegadaStep({
-    step,
-    label,
-    openLabel,
-    icon: Icon,
-  }: {
-    step: keyof typeof state.onboarding;
-    label: string;
-    openLabel: string;
-    icon: typeof Video;
-  }) {
-    const done = state.onboarding[step];
-    return (
-      <li className="flex min-w-0 items-center gap-3">
-        <span
-          className={cn(
-            "grid h-6 w-6 shrink-0 place-items-center rounded-full border-2",
-            done ? "border-secondary bg-secondary text-white" : "border-border-strong",
-          )}
-          aria-hidden
-        >
-          {done ? <Check size={13} aria-hidden /> : null}
-        </span>
-        <button
-          type="button"
-          onClick={() => navigate({ to: `/chegada/${step}` })}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-surface px-3 py-3 text-left shadow-soft transition-shadow duration-150 active:shadow-none sm:rounded-full sm:py-2.5"
-        >
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-warm text-primary">
-            <Icon size={16} aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1 text-sm font-medium leading-snug text-foreground">{label}</span>
-          <span
-            className={cn(
-              "flex shrink-0 items-center gap-1 text-xs font-semibold",
-              done ? "text-text-secondary" : "text-primary",
-            )}
-          >
-            {done ? "Rever" : openLabel} <ArrowRight size={13} aria-hidden />
-          </span>
-        </button>
-      </li>
-    );
-  }
 }
 
 

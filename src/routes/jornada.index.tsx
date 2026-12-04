@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Lock, Play } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { WelcomeVideoCard } from "@/components/welcome-video-card";
 import { DAYS, WEEK_LABEL } from "@/lib/mock-data";
 import {
   useAppState,
@@ -36,20 +37,9 @@ function Jornada() {
 
   return (
     <AppShell title="Sua jornada" subtitle="21 dias em três semanas">
-      <Link
-        to="/chegada/$passo"
-        params={{ passo: "inaugural" }}
-        className="mb-4 flex items-center gap-3 rounded-2xl border border-primary/20 bg-warm p-4"
-      >
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
-          <Play size={18} aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-foreground">Vídeo de boas-vindas</span>
-          <span className="block text-xs text-text-secondary">Assista quando quiser rever</span>
-        </span>
-        <ArrowRight size={18} className="shrink-0 text-primary-dark" aria-hidden />
-      </Link>
+      <div className="mb-4">
+        <WelcomeVideoCard subtitle="2 min · para rever quando quiser" />
+      </div>
 
       <p className="mb-4 text-sm text-text-secondary">
         Seu progresso continua, mesmo quando o ritmo muda. Você vive um dia por vez — o próximo se

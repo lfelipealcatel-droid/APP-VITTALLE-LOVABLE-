@@ -1280,16 +1280,6 @@ export const GUIDES: GuideItem[] = [
     pdf: "/imagens/biblioteca/GAMMA PROJETOS/Metodo-Monta-Prato.pdf",
   },
   {
-    id: "superalimentos-e-substituicoes",
-    title: "Superalimentos e Substituições",
-    subtitle: "Guia interativo",
-    cta: "Consultar guia",
-    cover: "green",
-    image: "/imagens/biblioteca/superalimentos.webp.png",
-    description: "Trocas inteligentes que somam sem restringir.",
-    pdf: "/imagens/biblioteca/GAMMA PROJETOS/Guia-de-Superalimentos-e-Substituicoes.pdf",
-  },
-  {
     id: "refeicoes-rapidas-e-emergenciais",
     title: "Refeições Rápidas e Emergenciais",
     subtitle: "Guia prático",
@@ -1298,17 +1288,6 @@ export const GUIDES: GuideItem[] = [
     image: "/imagens/biblioteca/refeicoes-rapidas.webp.png",
     description: "Opções práticas para quando o tempo é curto.",
     pdf: "/imagens/biblioteca/GAMMA PROJETOS/Refeicoes-Rapidas-e-Emergenciais.pdf",
-  },
-  {
-    id: "lista-de-compras-inteligente",
-    title: "Lista de Compras Inteligente",
-    subtitle: "Guia/checklist prático",
-    cta: "Abrir lista",
-    cover: "green",
-    image: "/imagens/biblioteca/lista-compras.webp.png",
-    description:
-      "O que comprar e como manter uma alimentação saudável mesmo na correria do dia a dia.",
-    pdf: "/imagens/biblioteca/GAMMA PROJETOS/Lista-de-Compras-Inteligente.pdf",
   },
 ];
 
