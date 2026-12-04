@@ -1,4 +1,5 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import MuxPlayer from "@mux/mux-player-react";
 import { Check, Clock, Film, Headphones, Map, Ruler, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -11,10 +12,10 @@ type Passo = Exclude<keyof OnboardingState, "medicaoInicial">;
 
 const PASSOS: Record<Passo, { title: string; subtitle: string; kind: "video" | "audio" | "text" | "time" | "map"; body: string }> = {
   inaugural: {
-    title: "Vídeo inaugural",
+    title: "Vídeo de boas-vindas",
     subtitle: "Boas-vindas ao Plano Barriga Hormonal 40+",
     kind: "video",
-    body: "Um vídeo curto de acolhimento para começar sua jornada com clareza. O conteúdo oficial será inserido em breve.",
+    body: "Em poucos minutos, você entende como funciona o seu plano e o que fazer a cada dia.",
   },
   absolvicao: {
     title: "Áudio da Absolvição",
@@ -42,6 +43,8 @@ const PASSOS: Record<Passo, { title: string; subtitle: string; kind: "video" | "
   },
 };
 
+const WELCOME_PLAYBACK_ID = "jcOsj9tK9ex3Fwb18PHa8sxk2Y1TWgL21ZxJ8EuPXTM";
+
 export const Route = createFileRoute("/chegada/$passo")({
   loader: ({ params }) => {
     if (!(params.passo in PASSOS)) throw notFound();
@@ -67,6 +70,7 @@ function ChegadaPasso() {
   const info = PASSOS[passo];
   const [state] = useAppState();
   const navigate = useNavigate();
+  const isInaugural = passo === "inaugural";
   const done = state.onboarding[passo];
   const [time, setTime] = useState(state.preferences.reminderTime ?? "08:00");
 
@@ -88,7 +92,7 @@ function ChegadaPasso() {
   const Icon = info.kind === "video" ? Film : info.kind === "audio" ? Headphones : info.kind === "time" ? Clock : info.kind === "map" ? Map : Ruler;
 
   return (
-    <AppShell title={info.title} subtitle="Chegada · Dia 1" back={true}>
+    <AppShell title={info.title} subtitle={isInaugural ? "Boas-vindas" : "Chegada · Dia 1"} back={true}>
       <section className="rounded-2xl border border-primary/20 bg-warm p-5">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-dark">
           <Icon size={14} aria-hidden /> {info.subtitle}
@@ -96,9 +100,26 @@ function ChegadaPasso() {
         <h1 className="mt-2 font-editorial text-2xl">{info.title}</h1>
       </section>
 
-      {info.kind === "video" || info.kind === "audio" ? (
+      {isInaugural ? (
+        // Vídeo vertical: a largura também acompanha os 75vh, para manter 9:16 sem faixas pretas em telas baixas.
+        <div className="mx-auto mt-4 aspect-[9/16] max-h-[75vh] w-full max-w-[min(360px,calc(75vh*9/16))] overflow-hidden rounded-2xl bg-black">
+          <MuxPlayer
+            playbackId={WELCOME_PLAYBACK_ID}
+            streamType="on-demand"
+            playsInline
+            accentColor="var(--color-primary)"
+            thumbnailTime={2}
+            metadata={{
+              video_id: "boas-vindas",
+              video_title: "Vídeo de boas-vindas",
+              player_name: "VITTALLE Web App",
+            }}
+            style={{ width: "100%", height: "100%" }}
+          />
+        </div>
+      ) : info.kind === "audio" ? (
         <div className="mt-4">
-          <MediaPlaceholder type={info.kind === "video" ? "video" : "audio"} label={info.title} />
+          <MediaPlaceholder type="audio" label={info.title} />
         </div>
       ) : null}
 
@@ -145,9 +166,11 @@ function ChegadaPasso() {
         )}
       </div>
 
-      <p className="mt-6 text-xs text-text-muted">
-        Este é um passo estrutural. O conteúdo definitivo será inserido em uma etapa posterior.
-      </p>
+      {isInaugural ? null : (
+        <p className="mt-6 text-xs text-text-muted">
+          Este é um passo estrutural. O conteúdo definitivo será inserido em uma etapa posterior.
+        </p>
+      )}
     </AppShell>
   );
 }
