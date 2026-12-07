@@ -879,6 +879,7 @@ export interface Product {
   salesPage?: SalesPage; // mini página de venda (produto.$id.index) quando ainda não comprado
   shortName?: string; // nome curto usado em /produto/$id/acessar
   welcomeText?: string; // texto de boas-vindas em /produto/$id/acessar
+  comingSoon?: boolean; // produto em construção: o card da Biblioteca aparece como "Em breve" e não é clicável. Para voltar ao normal, apagar comingSoon: true dos produtos.
 }
 
 export const PRODUCTS: Product[] = [
@@ -1168,6 +1169,7 @@ export const PRODUCTS: Product[] = [
     checkoutUrl: "https://lastlink.com/p/CA3658F1B/checkout-payment",
     shortName: "Acelerador GLP-1",
     welcomeText: "Siga os passos abaixo na ordem.",
+    comingSoon: true,
   },
   {
     id: "glp1-ativacao-7-dias",
@@ -1189,11 +1191,17 @@ export const PRODUCTS: Product[] = [
       "Guia prático de aplicação",
     ],
     visibleInStore: false,
+    comingSoon: true,
   },
 ];
 
 export function productById(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id);
+}
+
+// Chave reversível do modo "Em breve": basta tirar `comingSoon` do produto para tudo voltar ao normal.
+export function isComingSoon(p?: Product): boolean {
+  return p?.comingSoon === true;
 }
 
 export function isVisibleInStore(p: Product): boolean {

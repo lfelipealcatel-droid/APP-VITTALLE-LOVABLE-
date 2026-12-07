@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Clock, Lock, Sparkles } from "lucide-react";
 import { useState } from "react";
-import type { Product, ProductState } from "@/lib/mock-data";
+import { isComingSoon, type Product, type ProductState } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 import { useAppState } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
@@ -24,6 +24,8 @@ export function ProductCard({ product }: { product: Product }) {
   const productState = productStateFor(state, product, hasProduct, isAdmin);
   const disabled = productState === "locked" || productState === "future";
   const notOwned = productState === "available" || productState === "recommended" || productState === "locked";
+  // Produto em construção (comingSoon) e ainda não adquirido: "Em breve", sem compra e sem clique.
+  const soon = isComingSoon(product) && productState !== "acquired";
   const bg = product.cover === "green" ? "bg-soft-green" : "bg-warm";
   const acquiredCta = product.category === "core" ? "Acessar programa" : "Acessar material";
   // Estado "available" usa o convite específico do produto (ex.: "Desinche em 24h"); sem um
@@ -39,7 +41,7 @@ export function ProductCard({ product }: { product: Product }) {
     <article
       className={cn(
         "group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface transition-all duration-300",
-        !disabled && "hover:-translate-y-0.5 hover:shadow-elevated",
+        !disabled && !soon && "hover:-translate-y-0.5 hover:shadow-elevated",
         disabled && "opacity-90",
       )}
     >
@@ -58,7 +60,13 @@ export function ProductCard({ product }: { product: Product }) {
             <p className="font-editorial text-lg leading-tight text-primary-foreground">{product.title}</p>
           </div>
         )}
-        {notOwned ? (
+        {soon ? (
+          <div className="absolute inset-0 flex items-center justify-center bg-background/55">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-secondary-dark shadow-soft">
+              <Clock size={16} aria-hidden /> Em breve
+            </span>
+          </div>
+        ) : notOwned ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-b from-transparent to-[rgba(40,28,22,0.45)]">
             <span className="grid h-[60px] w-[60px] place-items-center rounded-full bg-white text-primary-dark shadow-soft">
               <Lock size={28} aria-hidden />
@@ -72,11 +80,19 @@ export function ProductCard({ product }: { product: Product }) {
           <span
             className={cn(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide",
-              PRODUCT_STATE_STYLE[productState],
+              soon ? "bg-soft-green text-secondary-dark" : PRODUCT_STATE_STYLE[productState],
             )}
           >
-            <StateIcon state={productState} />
-            {badgeLabel}
+            {soon ? (
+              <>
+                <Clock size={12} aria-hidden /> Em breve
+              </>
+            ) : (
+              <>
+                <StateIcon state={productState} />
+                {badgeLabel}
+              </>
+            )}
           </span>
         </div>
       </div>
@@ -91,6 +107,12 @@ export function ProductCard({ product }: { product: Product }) {
               <Check size={12} aria-hidden /> {acquiredCta}
             </span>
           </div>
+        ) : soon ? (
+          <div className="mt-auto pt-3">
+            <span className="flex w-full items-center justify-center gap-1.5 rounded-full bg-soft-green py-2 text-xs font-semibold text-secondary-dark">
+              <Clock size={12} aria-hidden /> Em breve · em construção
+            </span>
+          </div>
         ) : (
           <div className="mt-auto pt-3">
             <span className="flex w-full items-center justify-center gap-1.5 rounded-full bg-primary py-2 text-xs font-semibold text-primary-foreground">
@@ -103,6 +125,7 @@ export function ProductCard({ product }: { product: Product }) {
   );
 
   if (disabled) return <div className="cursor-not-allowed">{Card}</div>;
+  if (soon) return <div className="h-full">{Card}</div>;
 
   // O produto principal abre o dia de hoje (/programa redireciona para /jornada/$dia).
   if (product.category === "core") {
